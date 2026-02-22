@@ -7,7 +7,47 @@ import {
   View,
   StyleSheet,
   Image,
+  Font,
 } from "@react-pdf/renderer"
+import React from "react"
+
+// Register fonts with proper configuration
+try {
+  Font.register({
+    family: 'Roboto',
+    fonts: [
+      {
+        src: 'https://cdnjs.cloudflare.com/ajax/libs/ink/3.1.10/fonts/Roboto/roboto-light-webfont.ttf',
+        fontWeight: 300,
+        fontStyle: 'normal',
+      },
+      {
+        src: 'https://cdnjs.cloudflare.com/ajax/libs/ink/3.1.10/fonts/Roboto/roboto-regular-webfont.ttf',
+        fontWeight: 400,
+        fontStyle: 'normal',
+      },
+      {
+        src: 'https://cdnjs.cloudflare.com/ajax/libs/ink/3.1.10/fonts/Roboto/roboto-medium-webfont.ttf',
+        fontWeight: 500,
+        fontStyle: 'normal',
+      },
+      {
+        src: 'https://cdnjs.cloudflare.com/ajax/libs/ink/3.1.10/fonts/Roboto/roboto-bold-webfont.ttf',
+        fontWeight: 700,
+        fontStyle: 'normal',
+      },
+    ],
+  })
+
+  Font.register({
+    family: 'Roboto-Italic',
+    src: 'https://cdnjs.cloudflare.com/ajax/libs/ink/3.1.10/fonts/Roboto/roboto-italic-webfont.ttf',
+    fontWeight: 400,
+    fontStyle: 'italic',
+  })
+} catch (error) {
+  console.warn('Font registration failed, using default font', error)
+}
 
 interface Activity {
   description: string
@@ -108,171 +148,344 @@ interface HSEReportData {
 
 const styles = StyleSheet.create({
   page: {
-    padding: 30,
+    padding: 35,
     fontSize: 9,
-    fontFamily: "Helvetica",
+    fontFamily: 'Roboto',
+    backgroundColor: '#ffffff',
+    position: 'relative',
   },
+  // Colorful edge borders
+  edgeTop: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 8,
+    flexDirection: 'row',
+  },
+  edgeBottom: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    height: 8,
+    flexDirection: 'row',
+  },
+  edgeLeft: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    bottom: 0,
+    width: 4,
+    flexDirection: 'column',
+  },
+  edgeRight: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    width: 4,
+    flexDirection: 'column',
+  },
+  colorBar: {
+    flex: 1,
+  },
+  blueBar: { backgroundColor: '#1e3c72' },
+  yellowBar: { backgroundColor: '#ffd700' },
+  redBar: { backgroundColor: '#dc2626' },
+  blackBar: { backgroundColor: '#000000' },
+  
   header: {
-    marginBottom: 15,
+    marginBottom: 20,
+    borderBottomWidth: 2,
+    borderBottomColor: '#1e3c72',
+    paddingBottom: 10,
   },
   headerTop: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
     marginBottom: 10,
   },
   title: {
-    fontSize: 16,
-    fontWeight: "bold",
-    color: "#1e3c72",
+    fontSize: 24,
+    fontFamily: 'Roboto',
+    fontWeight: 700,
+    color: '#1e3c72',
+    letterSpacing: 1,
+  },
+  subtitle: {
+    fontSize: 12,
+    color: '#4a5568',
+    backgroundColor: '#f7fafc',
+    padding: '4 8',
+    borderRadius: 4,
   },
   section: {
-    marginBottom: 12,
+    marginBottom: 15,
   },
   sectionTitle: {
+    fontSize: 14,
+    fontFamily: 'Roboto',
+    fontWeight: 700,
+    color: '#1e3c72',
+    padding: '6 0',
+    marginBottom: 8,
+    borderBottomWidth: 2,
+    borderBottomColor: '#ffd700',
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+  },
+  subsectionTitle: {
     fontSize: 11,
-    fontWeight: "bold",
-    backgroundColor: "#e6e9f0",
-    padding: 4,
-    marginBottom: 6,
-    borderLeftWidth: 2,
-    borderLeftColor: "#1e3c72",
+    fontFamily: 'Roboto',
+    fontWeight: 700,
+    color: '#2d3748',
+    marginBottom: 5,
+    marginTop: 8,
   },
   table: {
     borderWidth: 1,
-    borderColor: "#CCCCCC",
-    marginBottom: 8,
+    borderColor: '#e2e8f0',
+    marginBottom: 10,
+    borderRadius: 4,
+    overflow: 'hidden',
   },
   tableHeader: {
-    flexDirection: "row",
-    backgroundColor: "#f0f2f5",
-    borderBottomWidth: 1,
-    borderBottomColor: "#CCCCCC",
-    padding: 4,
-    fontWeight: "bold",
+    flexDirection: 'row',
+    backgroundColor: '#1e3c72',
+    padding: '6 4',
+    fontFamily: 'Roboto',
+    fontWeight: 700,
     fontSize: 8,
+    color: '#ffffff',
   },
   tableRow: {
-    flexDirection: "row",
+    flexDirection: 'row',
     borderBottomWidth: 1,
-    borderBottomColor: "#EEEEEE",
-    padding: 4,
+    borderBottomColor: '#e2e8f0',
+    padding: '6 4',
     fontSize: 8,
-    minHeight: 18,
+    minHeight: 20,
+    backgroundColor: '#ffffff',
+    fontFamily: 'Roboto',
+    fontWeight: 400,
+  },
+  tableRowEven: {
+    backgroundColor: '#f8fafc',
   },
   tableCell: {
     flex: 1,
-    paddingHorizontal: 2,
+    paddingHorizontal: 3,
+    color: '#2d3748',
+    fontFamily: 'Roboto',
+    fontWeight: 400,
   },
+  
   // Page 1 specific styles
   infoGrid: {
     borderWidth: 1,
-    borderColor: "#CCCCCC",
-    marginBottom: 10,
+    borderColor: '#e2e8f0',
+    marginBottom: 15,
+    borderRadius: 8,
+    overflow: 'hidden',
   },
   infoRow: {
-    flexDirection: "row",
+    flexDirection: 'row',
     borderBottomWidth: 1,
-    borderBottomColor: "#CCCCCC",
+    borderBottomColor: '#e2e8f0',
   },
   infoCell: {
     flex: 1,
-    padding: 4,
+    padding: 8,
     borderRightWidth: 1,
-    borderRightColor: "#CCCCCC",
+    borderRightColor: '#e2e8f0',
   },
   lastInfoCell: {
     flex: 1,
-    padding: 4,
+    padding: 8,
+  },
+  infoLabel: {
+    fontFamily: 'Roboto',
+    fontWeight: 700,
+    color: '#1e3c72',
+    fontSize: 8,
+    marginBottom: 2,
+  },
+  infoValue: {
+    color: '#2d3748',
+    fontSize: 9,
+    fontFamily: 'Roboto',
+    fontWeight: 400,
   },
   
-  // Column widths for different tables
-  col1: { width: "8%" },
-  col2: { width: "42%" },
-  col3: { width: "15%" },
-  col4: { width: "15%" },
-  col5: { width: "20%" },
+  // Column widths
+  col1: { width: '8%' },
+  col2: { width: '42%' },
+  col3: { width: '15%' },
+  col4: { width: '15%' },
+  col5: { width: '20%' },
   
   // Personnel/Equipment table
-  personCol1: { width: "10%" },
-  personCol2: { width: "50%" },
-  personCol3: { width: "40%" },
+  personCol1: { width: '10%' },
+  personCol2: { width: '50%' },
+  personCol3: { width: '40%' },
   
   // PPE table
-  ppeCol1: { width: "25%" },
-  ppeCol2: { width: "12%" },
-  ppeCol3: { width: "12%" },
-  ppeCol4: { width: "12%" },
-  ppeCol5: { width: "12%" },
-  ppeCol6: { width: "12%" },
-  ppeCol7: { width: "15%" },
+  ppeCol1: { width: '25%' },
+  ppeCol2: { width: '12%' },
+  ppeCol3: { width: '12%' },
+  ppeCol4: { width: '12%' },
+  ppeCol5: { width: '12%' },
+  ppeCol6: { width: '12%' },
+  ppeCol7: { width: '15%' },
   
-  // Commentary box
+  // Commentary box - expandable
   commentaryBox: {
-    backgroundColor: "#f9f9f9",
-    padding: 6,
-    borderWidth: 1,
-    borderColor: "#DDDDDD",
-    marginBottom: 8,
+    backgroundColor: '#f0f4f8',
+    padding: 12,
+    borderRadius: 8,
+    marginBottom: 12,
+    borderLeftWidth: 4,
+    borderLeftColor: '#1e3c72',
+    minHeight: 60,
   },
   focusBox: {
-    backgroundColor: "#fff3cd",
-    padding: 6,
-    borderWidth: 1,
-    borderColor: "#ffeeba",
-    marginBottom: 8,
+    backgroundColor: '#fff9e6',
+    padding: 12,
+    borderRadius: 8,
+    marginBottom: 12,
+    borderLeftWidth: 4,
+    borderLeftColor: '#ffd700',
+    minHeight: 60,
   },
   
   // Signature section
   signatureSection: {
-    marginTop: 15,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    borderTopWidth: 1,
-    borderTopColor: "#CCCCCC",
-    paddingTop: 8,
+    marginTop: 20,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    borderTopWidth: 2,
+    borderTopColor: '#1e3c72',
+    paddingTop: 15,
   },
   signatureBox: {
-    width: "48%",
+    width: '48%',
+    padding: 10,
+    backgroundColor: '#f8fafc',
+    borderRadius: 6,
+  },
+  signatureTitle: {
+    fontFamily: 'Roboto',
+    fontWeight: 700,
+    color: '#1e3c72',
+    fontSize: 10,
+    marginBottom: 8,
   },
   signatureLine: {
-    marginTop: 10,
+    marginTop: 15,
     borderBottomWidth: 1,
-    borderBottomColor: "#000000",
-    width: "100%",
-    marginBottom: 3,
+    borderBottomColor: '#000000',
+    width: '100%',
+    marginBottom: 5,
+  },
+  signatureText: {
+    fontSize: 8,
+    color: '#4a5568',
+    marginBottom: 2,
+    fontFamily: 'Roboto',
+    fontWeight: 400,
   },
   
-  // Heinrich pyramid placeholder
-  pyramidPlaceholder: {
-    height: 60,
-    backgroundColor: "#f0f0f0",
-    borderWidth: 1,
-    borderColor: "#CCCCCC",
-    marginBottom: 8,
-    justifyContent: "center",
-    alignItems: "center",
+  // Heinrich pyramid - using simple colored boxes instead of SVG
+  pyramidContainer: {
+    marginBottom: 15,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 10,
+    backgroundColor: '#f8fafc',
+    borderRadius: 8,
+  },
+  pyramidRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginVertical: 4,
+  },
+  pyramidBox: {
+    width: 30,
+    height: 20,
+    marginHorizontal: 2,
+  },
+  pyramidLabel: {
+    fontSize: 8,
+    color: '#1e3c72',
+    marginLeft: 8,
+    fontFamily: 'Roboto',
+    fontWeight: 400,
+  },
+  pyramidCaption: {
+    fontSize: 8,
+    color: '#718096',
+    marginTop: 8,
+    fontStyle: 'italic',
+    textAlign: 'center',
+    fontFamily: 'Roboto-Italic',
   },
   
   // Pictorial section
   pictorialRow: {
-    flexDirection: "row",
-    marginBottom: 8,
+    flexDirection: 'row',
+    marginBottom: 10,
     borderWidth: 1,
-    borderColor: "#CCCCCC",
-    padding: 4,
+    borderColor: '#e2e8f0',
+    padding: 10,
+    borderRadius: 6,
+    backgroundColor: '#f8fafc',
   },
   pictorialNo: {
-    width: "10%",
-    fontWeight: "bold",
+    width: '10%',
+    fontFamily: 'Roboto',
+    fontWeight: 700,
+    color: '#1e3c72',
+    fontSize: 12,
   },
   pictorialDesc: {
-    width: "90%",
+    width: '90%',
+    color: '#2d3748',
+    fontSize: 8,
+    lineHeight: 1.5,
+    fontFamily: 'Roboto',
+    fontWeight: 400,
+  },
+  
+  // Footer
+  footer: {
+    position: 'absolute',
+    bottom: 15,
+    left: 35,
+    right: 35,
+    textAlign: 'center',
+    color: '#a0aec0',
+    fontSize: 7,
+    borderTopWidth: 1,
+    borderTopColor: '#e2e8f0',
+    paddingTop: 5,
+    fontFamily: 'Roboto',
+    fontWeight: 400,
+  },
+  
+  // Empty state
+  emptyText: {
+    color: '#a0aec0',
+    fontSize: 8,
+    fontStyle: 'italic',
+    fontFamily: 'Roboto-Italic',
   },
 })
 
 export default function HSEExactPdf({ data }: { data: HSEReportData }) {
-  // Default empty data structure
+  // Default empty data structure with NO pre-filled commentary
   const defaultData: HSEReportData = {
     reportNumber: "003",
     reportingPeriod: "MARCH 2025",
@@ -334,335 +547,487 @@ export default function HSEExactPdf({ data }: { data: HSEReportData }) {
       { no: 15, title: "Safe Man Days", today: 1, week: 6, month: 3, year: 18 },
     ],
     pictorials: [
-      { no: 1, description: "TBT in full attendance\nFull PPE compliance\nTopic of discussion; fatigue avoidance\n➢ Workers should take rests to avoid fatigue\n➢ Everyone is responsible for removal of debris and keeping their area of work clean\n➢ Workers should avoid shortcuts that might lead to injuries which later causes exhaustion during work" },
-      { no: 2, description: "Technicians at KIBERA site doing piping on a slab\nWorkers were advised to have appropriate PPEs for the particular task of the day" },
-      { no: 3, description: "It was noted that most technicians at different sites do not have the appropriate attire for work hence HSE advised that they have necessary attire.\nHSE also noticed that workers do not have OVERALLS/REFLECTORS hence the company is required to provide them with one for easier visibility/recognition during matters safety.\nWorkers doing wiring using a stable and erect ladder while working at height." },
+      { no: 1, description: "" },
+      { no: 2, description: "" },
+      { no: 3, description: "" },
     ],
     hazards: [
-      { hazard: "Sharp edges: the cable trays have very sharp edges that can lead to cuts and minor injuries", recommendation: "The workers were advised to have proper hand gloves on while handling those cable trays until work was done", date: "31/03/2025" },
-      { hazard: "Fall hazards: workers reinforcing the roof and those on the scaffold were at a high risk of trip and fall", recommendation: "The workers were reminded to have their harness on, have a safe access, have stable and erect scaffold and avoid the edges that could trigger fall. The existing scaffold was inspected before use.", date: "31/03/2025" },
-      { hazard: "Provision of PPEs: HSE advised that all CEIL technicians should be provided with OVERALLS for visibility and other PPEs for liability.", recommendation: "", date: "31/03/2025" },
+      { hazard: "", recommendation: "", date: "" },
+      { hazard: "", recommendation: "", date: "" },
+      { hazard: "", recommendation: "", date: "" },
     ],
     preparedBy: {
-      name: "Angela Nyanjua",
-      title: "Safety, health and environment officer",
-      email: "angelanyanjua470@gmail.com",
-      tel: "0701769366",
+      name: "",
+      title: "",
+      email: "",
+      tel: "",
     },
     reviewedBy: {
-      name: "Kevin Dimo",
-      title: "Safety, health and Environment Coordinator",
-      email: "dimo@centralelectricals.com",
-      tel: "0712677652",
+      name: "",
+      title: "",
+      email: "",
+      tel: "",
     },
   }
 
   // Merge provided data with defaults
   const reportData = { ...defaultData, ...data }
 
+  // Helper function to conditionally apply even row style
+  const getRowStyle = (index: number) => {
+    return index % 2 === 1 ? [styles.tableRow, styles.tableRowEven] : styles.tableRow
+  }
+
+  // Helper function to split commentary into lines for better display
+  const renderCommentary = (text: string) => {
+    if (!text) return null
+    
+    const lines = text.split('\n')
+    return lines.map((line, index) => (
+      <Text key={index} style={[styles.tableCell, { marginBottom: index < lines.length - 1 ? 4 : 0 }]}>
+        {line}
+      </Text>
+    ))
+  }
+
+  // Simple pyramid representation using colored boxes
+  const renderPyramid = () => (
+    <View>
+      <View style={styles.pyramidRow}>
+        <View style={[styles.pyramidBox, { backgroundColor: '#dc2626' }]} />
+        <View style={[styles.pyramidBox, { backgroundColor: '#dc2626' }]} />
+        <Text style={styles.pyramidLabel}>Fatality (1)</Text>
+      </View>
+      <View style={styles.pyramidRow}>
+        <View style={[styles.pyramidBox, { backgroundColor: '#f97316' }]} />
+        <View style={[styles.pyramidBox, { backgroundColor: '#f97316' }]} />
+        <View style={[styles.pyramidBox, { backgroundColor: '#f97316' }]} />
+        <Text style={styles.pyramidLabel}>Lost Time Injury (10)</Text>
+      </View>
+      <View style={styles.pyramidRow}>
+        <View style={[styles.pyramidBox, { backgroundColor: '#eab308' }]} />
+        <View style={[styles.pyramidBox, { backgroundColor: '#eab308' }]} />
+        <View style={[styles.pyramidBox, { backgroundColor: '#eab308' }]} />
+        <View style={[styles.pyramidBox, { backgroundColor: '#eab308' }]} />
+        <Text style={styles.pyramidLabel}>Medical Treatment (30)</Text>
+      </View>
+      <View style={styles.pyramidRow}>
+        <View style={[styles.pyramidBox, { backgroundColor: '#1e3c72' }]} />
+        <View style={[styles.pyramidBox, { backgroundColor: '#1e3c72' }]} />
+        <View style={[styles.pyramidBox, { backgroundColor: '#1e3c72' }]} />
+        <View style={[styles.pyramidBox, { backgroundColor: '#1e3c72' }]} />
+        <View style={[styles.pyramidBox, { backgroundColor: '#1e3c72' }]} />
+        <Text style={styles.pyramidLabel}>Near Miss (600)</Text>
+      </View>
+    </View>
+  )
+
   return (
     <Document>
-      {/* Page 1 */}
-      <Page size="A4" style={styles.page}>
-        {/* Header */}
-        <View style={styles.header}>
-          <View style={styles.headerTop}>
-            <Text style={styles.title}>MONTHLY HSE REPORT</Text>
-            <Text>{reportData.reportingPeriod}</Text>
-          </View>
-        </View>
-
-        {/* Project Info Grid */}
-        <View style={styles.infoGrid}>
-          <View style={styles.infoRow}>
-            <Text style={[styles.infoCell, { fontWeight: "bold" }]}>PROJECT NAME</Text>
-            <Text style={[styles.infoCell, { flex: 3 }]}>{reportData.projectName}</Text>
-            <Text style={[styles.infoCell, { fontWeight: "bold" }]}>Report No.</Text>
-            <Text style={styles.lastInfoCell}>{reportData.reportNumber}</Text>
+      {[1, 2, 3, 4, 5, 6].map((pageNum) => (
+        <Page key={pageNum} size="A4" style={styles.page}>
+          {/* Colorful edge borders */}
+          <View style={styles.edgeTop}>
+            <View style={[styles.colorBar, styles.blueBar]} />
+            <View style={[styles.colorBar, styles.yellowBar]} />
+            <View style={[styles.colorBar, styles.redBar]} />
+            <View style={[styles.colorBar, styles.blackBar]} />
           </View>
           
-          <View style={styles.infoRow}>
-            <Text style={[styles.infoCell, { fontWeight: "bold" }]}>LOCATION</Text>
-            <Text style={[styles.infoCell, { flex: 3 }]}>{reportData.location}</Text>
-            <Text style={[styles.infoCell, { fontWeight: "bold" }]}>REPORT</Text>
-            <Text style={styles.lastInfoCell}>{reportData.report}</Text>
+          <View style={styles.edgeBottom}>
+            <View style={[styles.colorBar, styles.blueBar]} />
+            <View style={[styles.colorBar, styles.yellowBar]} />
+            <View style={[styles.colorBar, styles.redBar]} />
+            <View style={[styles.colorBar, styles.blackBar]} />
           </View>
           
-          <View style={styles.infoRow}>
-            <Text style={[styles.infoCell, { fontWeight: "bold" }]}>MAIN CONTRACTOR</Text>
-            <Text style={[styles.infoCell, { flex: 3 }]}>{reportData.mainContractor}</Text>
-            <Text style={[styles.infoCell, { fontWeight: "bold" }]}>START DATE</Text>
-            <Text style={styles.lastInfoCell}>{reportData.startDate}</Text>
+          <View style={styles.edgeLeft}>
+            <View style={[styles.colorBar, styles.blueBar]} />
+            <View style={[styles.colorBar, styles.yellowBar]} />
+            <View style={[styles.colorBar, styles.redBar]} />
+            <View style={[styles.colorBar, styles.blackBar]} />
           </View>
           
-          <View style={[styles.infoRow, { borderBottomWidth: 0 }]}>
-            <Text style={[styles.infoCell, { fontWeight: "bold" }]}>END DATE</Text>
-            <Text style={[styles.infoCell, { flex: 3 }]}>{reportData.endDate}</Text>
-            <Text style={[styles.infoCell, { fontWeight: "bold" }]}>WEATHER</Text>
-            <Text style={styles.lastInfoCell}>{reportData.weather}</Text>
+          <View style={styles.edgeRight}>
+            <View style={[styles.colorBar, styles.blueBar]} />
+            <View style={[styles.colorBar, styles.yellowBar]} />
+            <View style={[styles.colorBar, styles.redBar]} />
+            <View style={[styles.colorBar, styles.blackBar]} />
           </View>
-        </View>
 
-        {/* Ongoing Works */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>List of ongoing works on site</Text>
-          {reportData.works.map((work, index) => (
-            <Text key={index} style={styles.tableCell}>{index + 1}. {work}</Text>
-          ))}
-        </View>
-
-        {/* Personnel and Equipment Tables */}
-        <View style={{ flexDirection: "row", gap: 10 }}>
-          {/* Personnel Table */}
-          <View style={{ flex: 1 }}>
-            <Text style={styles.sectionTitle}>Project Personnel</Text>
-            <View style={styles.table}>
-              <View style={styles.tableHeader}>
-                <Text style={styles.personCol1}>No</Text>
-                <Text style={styles.personCol2}>Role</Text>
-                <Text style={styles.personCol3}>Number of employees</Text>
-              </View>
-              {reportData.personnel.map((person, index) => (
-                <View key={index} style={styles.tableRow}>
-                  <Text style={styles.personCol1}>{index + 1}</Text>
-                  <Text style={styles.personCol2}>{person.role}</Text>
-                  <Text style={styles.personCol3}>{person.number}</Text>
+          {/* Page 1 */}
+          {pageNum === 1 && (
+            <>
+              {/* Header */}
+              <View style={styles.header}>
+                <View style={styles.headerTop}>
+                  <Text style={styles.title}>MONTHLY HSE REPORT</Text>
+                  <Text style={styles.subtitle}>{reportData.reportingPeriod}</Text>
                 </View>
-              ))}
-              <View style={[styles.tableRow, { fontWeight: "bold" }]}>
-                <Text style={styles.personCol1}></Text>
-                <Text style={styles.personCol2}>TOTAL</Text>
-                <Text style={styles.personCol3}>
-                  {reportData.personnel.reduce((sum, p) => sum + (p.number || 0), 0)}
-                </Text>
               </View>
-            </View>
-          </View>
 
-          {/* Equipment Table */}
-          <View style={{ flex: 1 }}>
-            <Text style={styles.sectionTitle}>Machinery/equipment list</Text>
-            <View style={styles.table}>
-              <View style={styles.tableHeader}>
-                <Text style={styles.personCol1}>No</Text>
-                <Text style={styles.personCol2}>Item</Text>
-                <Text style={styles.personCol3}>Quantity</Text>
-              </View>
-              {reportData.equipment.map((eq, index) => (
-                <View key={index} style={styles.tableRow}>
-                  <Text style={styles.personCol1}>{index + 1}</Text>
-                  <Text style={styles.personCol2}>{eq.item}</Text>
-                  <Text style={styles.personCol3}>{eq.quantity}</Text>
+              {/* Project Info Grid */}
+              <View style={styles.infoGrid}>
+                <View style={styles.infoRow}>
+                  <View style={[styles.infoCell, { backgroundColor: '#f8fafc' }]}>
+                    <Text style={styles.infoLabel}>PROJECT NAME</Text>
+                    <Text style={styles.infoValue}>{reportData.projectName || '—'}</Text>
+                  </View>
+                  <View style={[styles.infoCell, { flex: 3, backgroundColor: '#ffffff' }]}>
+                    <Text style={styles.infoValue}>{reportData.projectName || '—'}</Text>
+                  </View>
+                  <View style={[styles.infoCell, { backgroundColor: '#f8fafc' }]}>
+                    <Text style={styles.infoLabel}>Report No.</Text>
+                    <Text style={styles.infoValue}>{reportData.reportNumber}</Text>
+                  </View>
+                  <View style={[styles.lastInfoCell, { backgroundColor: '#ffffff' }]}>
+                    <Text style={styles.infoValue}>{reportData.reportNumber}</Text>
+                  </View>
                 </View>
-              ))}
-              <View style={[styles.tableRow, { fontWeight: "bold" }]}>
-                <Text style={styles.personCol1}></Text>
-                <Text style={styles.personCol2}>TOTAL</Text>
-                <Text style={styles.personCol3}>
-                  {reportData.equipment.reduce((sum, e) => sum + (e.quantity || 0), 0)}
-                </Text>
+                
+                <View style={styles.infoRow}>
+                  <View style={[styles.infoCell, { backgroundColor: '#f8fafc' }]}>
+                    <Text style={styles.infoLabel}>LOCATION</Text>
+                    <Text style={styles.infoValue}>{reportData.location || '—'}</Text>
+                  </View>
+                  <View style={[styles.infoCell, { flex: 3, backgroundColor: '#ffffff' }]}>
+                    <Text style={styles.infoValue}>{reportData.location || '—'}</Text>
+                  </View>
+                  <View style={[styles.infoCell, { backgroundColor: '#f8fafc' }]}>
+                    <Text style={styles.infoLabel}>REPORT</Text>
+                    <Text style={styles.infoValue}>{reportData.report || '—'}</Text>
+                  </View>
+                  <View style={[styles.lastInfoCell, { backgroundColor: '#ffffff' }]}>
+                    <Text style={styles.infoValue}>{reportData.report || '—'}</Text>
+                  </View>
+                </View>
+                
+                <View style={styles.infoRow}>
+                  <View style={[styles.infoCell, { backgroundColor: '#f8fafc' }]}>
+                    <Text style={styles.infoLabel}>MAIN CONTRACTOR</Text>
+                    <Text style={styles.infoValue}>{reportData.mainContractor || '—'}</Text>
+                  </View>
+                  <View style={[styles.infoCell, { flex: 3, backgroundColor: '#ffffff' }]}>
+                    <Text style={styles.infoValue}>{reportData.mainContractor || '—'}</Text>
+                  </View>
+                  <View style={[styles.infoCell, { backgroundColor: '#f8fafc' }]}>
+                    <Text style={styles.infoLabel}>START DATE</Text>
+                    <Text style={styles.infoValue}>{reportData.startDate || '—'}</Text>
+                  </View>
+                  <View style={[styles.lastInfoCell, { backgroundColor: '#ffffff' }]}>
+                    <Text style={styles.infoValue}>{reportData.startDate || '—'}</Text>
+                  </View>
+                </View>
+                
+                <View style={[styles.infoRow, { borderBottomWidth: 0 }]}>
+                  <View style={[styles.infoCell, { backgroundColor: '#f8fafc' }]}>
+                    <Text style={styles.infoLabel}>END DATE</Text>
+                    <Text style={styles.infoValue}>{reportData.endDate || '—'}</Text>
+                  </View>
+                  <View style={[styles.infoCell, { flex: 3, backgroundColor: '#ffffff' }]}>
+                    <Text style={styles.infoValue}>{reportData.endDate || '—'}</Text>
+                  </View>
+                  <View style={[styles.infoCell, { backgroundColor: '#f8fafc' }]}>
+                    <Text style={styles.infoLabel}>WEATHER</Text>
+                    <Text style={styles.infoValue}>{reportData.weather || '—'}</Text>
+                  </View>
+                  <View style={[styles.lastInfoCell, { backgroundColor: '#ffffff' }]}>
+                    <Text style={styles.infoValue}>{reportData.weather || '—'}</Text>
+                  </View>
+                </View>
               </View>
-            </View>
-          </View>
-        </View>
-      </Page>
 
-      {/* Page 2 */}
-      <Page size="A4" style={styles.page}>
-        {/* Heinrich Pyramid Placeholder */}
-        <View style={styles.pyramidPlaceholder}>
-          <Text>Heinrich Pyramid</Text>
-        </View>
-
-        {/* Commentary */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Commentary</Text>
-          <View style={styles.commentaryBox}>
-            <Text style={styles.tableCell}>{reportData.commentary || `"We have achieved 1352hrs safe man hours without a lost time injury" Zero LTI (Lost Time Injury) since inception.`}</Text>
-            <Text style={[styles.tableCell, { marginTop: 4 }]}>• TBT session conducted with 100% attendance - Mandatory</Text>
-            <Text style={styles.tableCell}>• Zero fatality case Injury incident recorded</Text>
-            <Text style={styles.tableCell}>• Inspection of tools and equipment 100% supervision and monitoring</Text>
-            <Text style={styles.tableCell}>• Workers engaged in great team work during manual handling</Text>
-            <Text style={styles.tableCell}>• Issuance of PPE's</Text>
-            <Text style={styles.tableCell}>• Workers took a lot of water to avoid dehydration</Text>
-          </View>
-        </View>
-
-        {/* Focus Area */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Focus Area</Text>
-          <View style={styles.focusBox}>
-            <Text style={styles.tableCell}>{reportData.focusArea}</Text>
-          </View>
-        </View>
-      </Page>
-
-      {/* Page 3 */}
-      <Page size="A4" style={styles.page}>
-        {/* HSE Activities */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>1. Health, Safety & Environmental activities</Text>
-          <View style={styles.table}>
-            <View style={styles.tableHeader}>
-              <Text style={[styles.tableCell, { flex: 3 }]}>Description</Text>
-              <Text style={styles.tableCell}>Today</Text>
-              <Text style={styles.tableCell}>Week</Text>
-              <Text style={styles.tableCell}>Month</Text>
-              <Text style={styles.tableCell}>Year</Text>
-            </View>
-            {reportData.activities.map((activity, index) => (
-              <View key={index} style={styles.tableRow}>
-                <Text style={[styles.tableCell, { flex: 3 }]}>{activity.description}</Text>
-                <Text style={styles.tableCell}>{activity.today}</Text>
-                <Text style={styles.tableCell}>{activity.week}</Text>
-                <Text style={styles.tableCell}>{activity.month}</Text>
-                <Text style={styles.tableCell}>{activity.year}</Text>
+              {/* Ongoing Works */}
+              <View style={styles.section}>
+                <Text style={styles.sectionTitle}>Ongoing Works on Site</Text>
+                <View style={styles.table}>
+                  {reportData.works.map((work, index) => (
+                    <View key={index} style={getRowStyle(index)}>
+                      <Text style={[styles.tableCell, { width: '10%' }]}>{index + 1}.</Text>
+                      <Text style={[styles.tableCell, { width: '90%' }]}>{work || '—'}</Text>
+                    </View>
+                  ))}
+                </View>
               </View>
-            ))}
-          </View>
-        </View>
 
-        {/* Hazards Statistics */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>2. Hazards and noncompliance statistics</Text>
-          <View style={styles.table}>
-            <View style={styles.tableHeader}>
-              <Text style={styles.col1}>Sr. No</Text>
-              <Text style={styles.col2}>Number of hazard and Noncompliance observations</Text>
-              <Text style={[styles.tableCell, { flex: 1 }]}>Observations</Text>
-              <Text style={[styles.tableCell, { flex: 1 }]}>Remarks</Text>
-            </View>
-            
-            <View style={styles.tableRow}>
-              <Text style={styles.col1}>Today</Text>
-              <Text style={styles.col2}>{reportData.hazardStats.todayObs}</Text>
-              <Text style={[styles.tableCell, { flex: 1 }]}>{reportData.hazardStats.todayPending}</Text>
-              <Text style={[styles.tableCell, { flex: 1 }]}>{reportData.hazardStats.todayClosed}</Text>
-            </View>
-            
-            <View style={styles.tableRow}>
-              <Text style={styles.col1}>Year to date</Text>
-              <Text style={styles.col2}>{reportData.hazardStats.yearObs}</Text>
-              <Text style={[styles.tableCell, { flex: 1 }]}>{reportData.hazardStats.yearPending}</Text>
-              <Text style={[styles.tableCell, { flex: 1 }]}>{reportData.hazardStats.yearClosed}</Text>
-            </View>
-            
-            <View style={[styles.tableRow, { fontWeight: "bold" }]}>
-              <Text style={styles.col1}>Total</Text>
-              <Text style={styles.col2}>{reportData.hazardStats.todayObs + reportData.hazardStats.yearObs}</Text>
-              <Text style={[styles.tableCell, { flex: 1 }]}>{reportData.hazardStats.todayPending + reportData.hazardStats.yearPending}</Text>
-              <Text style={[styles.tableCell, { flex: 1 }]}>{reportData.hazardStats.todayClosed + reportData.hazardStats.yearClosed}</Text>
-            </View>
-          </View>
-        </View>
+              {/* Personnel and Equipment Tables */}
+              <View style={{ flexDirection: 'row', gap: 10 }}>
+                {/* Personnel Table */}
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.sectionTitle}>Project Personnel</Text>
+                  <View style={styles.table}>
+                    <View style={styles.tableHeader}>
+                      <Text style={styles.personCol1}>No</Text>
+                      <Text style={styles.personCol2}>Role</Text>
+                      <Text style={styles.personCol3}>Count</Text>
+                    </View>
+                    {reportData.personnel.map((person, index) => (
+                      <View key={index} style={getRowStyle(index)}>
+                        <Text style={styles.personCol1}>{index + 1}</Text>
+                        <Text style={styles.personCol2}>{person.role || '—'}</Text>
+                        <Text style={styles.personCol3}>{person.number || 0}</Text>
+                      </View>
+                    ))}
+                    <View style={[styles.tableRow, { backgroundColor: '#e2e8f0' }]}>
+                      <Text style={styles.personCol1}></Text>
+                      <Text style={[styles.personCol2, { fontWeight: 700 }]}>TOTAL</Text>
+                      <Text style={[styles.personCol3, { fontWeight: 700 }]}>
+                        {reportData.personnel.reduce((sum, p) => sum + (p.number || 0), 0)}
+                      </Text>
+                    </View>
+                  </View>
+                </View>
 
-        {/* PPE Issuance */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>3. PPE Issuance</Text>
-          <View style={styles.table}>
-            <View style={styles.tableHeader}>
-              <Text style={styles.ppeCol1}>Item</Text>
-              <Text style={styles.ppeCol2}>Today</Text>
-              <Text style={styles.ppeCol3}>Week</Text>
-              <Text style={styles.ppeCol4}>Month</Text>
-              <Text style={styles.ppeCol5}>Year</Text>
-              <Text style={styles.ppeCol6}>Balance</Text>
-            </View>
-            {reportData.ppeIssuance.map((item, index) => (
-              <View key={index} style={styles.tableRow}>
-                <Text style={styles.ppeCol1}>{item.item}</Text>
-                <Text style={styles.ppeCol2}>{item.today}</Text>
-                <Text style={styles.ppeCol3}>{item.week}</Text>
-                <Text style={styles.ppeCol4}>{item.month}</Text>
-                <Text style={styles.ppeCol5}>{item.year}</Text>
-                <Text style={styles.ppeCol6}>{item.balance}</Text>
+                {/* Equipment Table */}
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.sectionTitle}>Equipment List</Text>
+                  <View style={styles.table}>
+                    <View style={styles.tableHeader}>
+                      <Text style={styles.personCol1}>No</Text>
+                      <Text style={styles.personCol2}>Item</Text>
+                      <Text style={styles.personCol3}>Qty</Text>
+                    </View>
+                    {reportData.equipment.map((eq, index) => (
+                      <View key={index} style={getRowStyle(index)}>
+                        <Text style={styles.personCol1}>{index + 1}</Text>
+                        <Text style={styles.personCol2}>{eq.item || '—'}</Text>
+                        <Text style={styles.personCol3}>{eq.quantity || 0}</Text>
+                      </View>
+                    ))}
+                    <View style={[styles.tableRow, { backgroundColor: '#e2e8f0' }]}>
+                      <Text style={styles.personCol1}></Text>
+                      <Text style={[styles.personCol2, { fontWeight: 700 }]}>TOTAL</Text>
+                      <Text style={[styles.personCol3, { fontWeight: 700 }]}>
+                        {reportData.equipment.reduce((sum, e) => sum + (e.quantity || 0), 0)}
+                      </Text>
+                    </View>
+                  </View>
+                </View>
               </View>
-            ))}
-          </View>
-        </View>
-      </Page>
-
-      {/* Page 4 */}
-      <Page size="A4" style={styles.page}>
-        <Text style={styles.sectionTitle}>4. Cumulative health and Safety Statistics</Text>
-        <View style={styles.table}>
-          <View style={styles.tableHeader}>
-            <Text style={styles.col1}>NO</Text>
-            <Text style={[styles.tableCell, { flex: 4 }]}>Title</Text>
-            <Text style={styles.tableCell}>Today</Text>
-            <Text style={styles.tableCell}>Week</Text>
-            <Text style={styles.tableCell}>Month</Text>
-            <Text style={styles.tableCell}>Year</Text>
-          </View>
-          {reportData.cumulativeStats.map((stat) => (
-            <View key={stat.no} style={styles.tableRow}>
-              <Text style={styles.col1}>{stat.no}</Text>
-              <Text style={[styles.tableCell, { flex: 4 }]}>{stat.title}</Text>
-              <Text style={styles.tableCell}>{stat.today}</Text>
-              <Text style={styles.tableCell}>{stat.week}</Text>
-              <Text style={styles.tableCell}>{stat.month}</Text>
-              <Text style={styles.tableCell}>{stat.year}</Text>
-            </View>
-          ))}
-        </View>
-      </Page>
-
-      {/* Page 5 */}
-      <Page size="A4" style={styles.page}>
-        <Text style={styles.sectionTitle}>5. Pictorials (Activities/events and good practice)</Text>
-        {reportData.pictorials.map((pictorial) => (
-          <View key={pictorial.no} style={styles.pictorialRow}>
-            <Text style={styles.pictorialNo}>{pictorial.no.toString().padStart(2, '0')}</Text>
-            <Text style={styles.pictorialDesc}>{pictorial.description}</Text>
-          </View>
-        ))}
-      </Page>
-
-      {/* Page 6 */}
-      <Page size="A4" style={styles.page}>
-        <Text style={styles.sectionTitle}>6. HSE gaps/observations/findings of the day action tracker</Text>
-        
-        {/* Hazards Table */}
-        <View style={styles.table}>
-          <View style={styles.tableHeader}>
-            <Text style={styles.col1}>No</Text>
-            <Text style={[styles.tableCell, { flex: 3 }]}>Hazard observation</Text>
-            <Text style={[styles.tableCell, { flex: 3 }]}>Recommendations</Text>
-            <Text style={[styles.tableCell, { flex: 1.5 }]}>Date closed</Text>
-          </View>
-          {reportData.hazards.map((hazard, index) => (
-            <View key={index} style={styles.tableRow}>
-              <Text style={styles.col1}>{index + 1}</Text>
-              <Text style={[styles.tableCell, { flex: 3 }]}>{hazard.hazard}</Text>
-              <Text style={[styles.tableCell, { flex: 3 }]}>{hazard.recommendation}</Text>
-              <Text style={[styles.tableCell, { flex: 1.5 }]}>{hazard.date}</Text>
-            </View>
-          ))}
-        </View>
-
-        {/* Signatures */}
-        <View style={styles.signatureSection}>
-          <View style={styles.signatureBox}>
-            <Text style={[styles.tableCell, { fontWeight: "bold" }]}>Report Prepared by:</Text>
-            <View style={styles.signatureLine} />
-            <Text>Name - {reportData.preparedBy.name}</Text>
-            <Text>Title - {reportData.preparedBy.title}</Text>
-            <Text>Email - {reportData.preparedBy.email}</Text>
-            <Text>Tel - {reportData.preparedBy.tel}</Text>
-          </View>
-          
-          {reportData.reviewedBy && (
-            <View style={styles.signatureBox}>
-              <Text style={[styles.tableCell, { fontWeight: "bold" }]}>Report Reviewed by:</Text>
-              <View style={styles.signatureLine} />
-              <Text>Name - {reportData.reviewedBy.name}</Text>
-              <Text>Title - {reportData.reviewedBy.title}</Text>
-              <Text>Email - {reportData.reviewedBy.email}</Text>
-              <Text>Tel - {reportData.reviewedBy.tel}</Text>
-            </View>
+            </>
           )}
-        </View>
-      </Page>
+
+          {/* Page 2 - EXPANDABLE COMMENTARY AND FOCUS AREA */}
+          {pageNum === 2 && (
+            <>
+              {/* Heinrich Pyramid - Using simple boxes instead of SVG */}
+              <View style={styles.pyramidContainer}>
+                <Text style={[styles.sectionTitle, { borderBottomWidth: 0, marginBottom: 10 }]}>Heinrich's Safety Pyramid</Text>
+                {renderPyramid()}
+                <Text style={styles.pyramidCaption}>1:10:30:600 Ratio</Text>
+              </View>
+
+              {/* Commentary - Expandable box with minimum height */}
+              <View style={styles.section}>
+                <Text style={styles.sectionTitle}>Commentary</Text>
+                <View style={styles.commentaryBox}>
+                  {reportData.commentary ? (
+                    renderCommentary(reportData.commentary)
+                  ) : (
+                    <Text style={styles.emptyText}>No commentary provided for this period.</Text>
+                  )}
+                </View>
+              </View>
+
+              {/* Focus Area - Expandable box with minimum height */}
+              <View style={styles.section}>
+                <Text style={styles.sectionTitle}>Focus Area</Text>
+                <View style={styles.focusBox}>
+                  {reportData.focusArea ? (
+                    renderCommentary(reportData.focusArea)
+                  ) : (
+                    <Text style={styles.emptyText}>No focus area specified for this period.</Text>
+                  )}
+                </View>
+              </View>
+            </>
+          )}
+
+          {/* Page 3 */}
+          {pageNum === 3 && (
+            <>
+              {/* HSE Activities */}
+              <View style={styles.section}>
+                <Text style={styles.sectionTitle}>1. HSE Activities</Text>
+                <View style={styles.table}>
+                  <View style={styles.tableHeader}>
+                    <Text style={[styles.tableCell, { flex: 3 }]}>Description</Text>
+                    <Text style={styles.tableCell}>Today</Text>
+                    <Text style={styles.tableCell}>Week</Text>
+                    <Text style={styles.tableCell}>Month</Text>
+                    <Text style={styles.tableCell}>Year</Text>
+                  </View>
+                  {reportData.activities.map((activity, index) => (
+                    <View key={index} style={getRowStyle(index)}>
+                      <Text style={[styles.tableCell, { flex: 3 }]}>{activity.description}</Text>
+                      <Text style={[styles.tableCell, { textAlign: 'center' }]}>{activity.today}</Text>
+                      <Text style={[styles.tableCell, { textAlign: 'center' }]}>{activity.week}</Text>
+                      <Text style={[styles.tableCell, { textAlign: 'center' }]}>{activity.month}</Text>
+                      <Text style={[styles.tableCell, { textAlign: 'center' }]}>{activity.year}</Text>
+                    </View>
+                  ))}
+                </View>
+              </View>
+
+              {/* Hazards Statistics */}
+              <View style={styles.section}>
+                <Text style={styles.sectionTitle}>2. Hazard & Noncompliance Statistics</Text>
+                <View style={styles.table}>
+                  <View style={styles.tableHeader}>
+                    <Text style={styles.col1}>Period</Text>
+                    <Text style={styles.col2}>Observations</Text>
+                    <Text style={[styles.tableCell, { flex: 1 }]}>Pending</Text>
+                    <Text style={[styles.tableCell, { flex: 1 }]}>Closed</Text>
+                  </View>
+                  
+                  <View style={[styles.tableRow, styles.tableRowEven]}>
+                    <Text style={styles.col1}>Today</Text>
+                    <Text style={styles.col2}>{reportData.hazardStats.todayObs}</Text>
+                    <Text style={[styles.tableCell, { flex: 1, textAlign: 'center' }]}>{reportData.hazardStats.todayPending}</Text>
+                    <Text style={[styles.tableCell, { flex: 1, textAlign: 'center' }]}>{reportData.hazardStats.todayClosed}</Text>
+                  </View>
+                  
+                  <View style={styles.tableRow}>
+                    <Text style={styles.col1}>Year</Text>
+                    <Text style={styles.col2}>{reportData.hazardStats.yearObs}</Text>
+                    <Text style={[styles.tableCell, { flex: 1, textAlign: 'center' }]}>{reportData.hazardStats.yearPending}</Text>
+                    <Text style={[styles.tableCell, { flex: 1, textAlign: 'center' }]}>{reportData.hazardStats.yearClosed}</Text>
+                  </View>
+                  
+                  <View style={[styles.tableRow, { backgroundColor: '#e2e8f0' }]}>
+                    <Text style={[styles.col1, { fontWeight: 700 }]}>Total</Text>
+                    <Text style={[styles.col2, { fontWeight: 700 }]}>
+                      {reportData.hazardStats.todayObs + reportData.hazardStats.yearObs}
+                    </Text>
+                    <Text style={[styles.tableCell, { flex: 1, textAlign: 'center', fontWeight: 700 }]}>
+                      {reportData.hazardStats.todayPending + reportData.hazardStats.yearPending}
+                    </Text>
+                    <Text style={[styles.tableCell, { flex: 1, textAlign: 'center', fontWeight: 700 }]}>
+                      {reportData.hazardStats.todayClosed + reportData.hazardStats.yearClosed}
+                    </Text>
+                  </View>
+                </View>
+              </View>
+
+              {/* PPE Issuance */}
+              <View style={styles.section}>
+                <Text style={styles.sectionTitle}>3. PPE Issuance</Text>
+                <View style={styles.table}>
+                  <View style={styles.tableHeader}>
+                    <Text style={styles.ppeCol1}>Item</Text>
+                    <Text style={styles.ppeCol2}>Today</Text>
+                    <Text style={styles.ppeCol3}>Week</Text>
+                    <Text style={styles.ppeCol4}>Month</Text>
+                    <Text style={styles.ppeCol5}>Year</Text>
+                    <Text style={styles.ppeCol6}>Balance</Text>
+                  </View>
+                  {reportData.ppeIssuance.map((item, index) => (
+                    <View key={index} style={getRowStyle(index)}>
+                      <Text style={styles.ppeCol1}>{item.item}</Text>
+                      <Text style={[styles.ppeCol2, { textAlign: 'center' }]}>{item.today}</Text>
+                      <Text style={[styles.ppeCol3, { textAlign: 'center' }]}>{item.week}</Text>
+                      <Text style={[styles.ppeCol4, { textAlign: 'center' }]}>{item.month}</Text>
+                      <Text style={[styles.ppeCol5, { textAlign: 'center' }]}>{item.year}</Text>
+                      <Text style={[styles.ppeCol6, { textAlign: 'center' }]}>{item.balance}</Text>
+                    </View>
+                  ))}
+                </View>
+              </View>
+            </>
+          )}
+
+          {/* Page 4 */}
+          {pageNum === 4 && (
+            <>
+              <Text style={styles.sectionTitle}>4. Cumulative HSE Statistics</Text>
+              <View style={styles.table}>
+                <View style={styles.tableHeader}>
+                  <Text style={styles.col1}>No</Text>
+                  <Text style={[styles.tableCell, { flex: 4 }]}>Metric</Text>
+                  <Text style={styles.tableCell}>Today</Text>
+                  <Text style={styles.tableCell}>Week</Text>
+                  <Text style={styles.tableCell}>Month</Text>
+                  <Text style={styles.tableCell}>Year</Text>
+                </View>
+                {reportData.cumulativeStats.map((stat, index) => (
+                  <View key={stat.no} style={getRowStyle(index)}>
+                    <Text style={styles.col1}>{stat.no}</Text>
+                    <Text style={[styles.tableCell, { flex: 4 }]}>{stat.title}</Text>
+                    <Text style={[styles.tableCell, { textAlign: 'center' }]}>{stat.today}</Text>
+                    <Text style={[styles.tableCell, { textAlign: 'center' }]}>{stat.week}</Text>
+                    <Text style={[styles.tableCell, { textAlign: 'center' }]}>{stat.month}</Text>
+                    <Text style={[styles.tableCell, { textAlign: 'center' }]}>{stat.year}</Text>
+                  </View>
+                ))}
+              </View>
+            </>
+          )}
+
+          {/* Page 5 - EMPTY PICTORIALS */}
+          {pageNum === 5 && (
+            <>
+              <Text style={styles.sectionTitle}>5. Pictorials & Good Practices</Text>
+              {reportData.pictorials.map((pictorial) => (
+                <View key={pictorial.no} style={styles.pictorialRow}>
+                  <Text style={styles.pictorialNo}>{pictorial.no.toString().padStart(2, '0')}</Text>
+                  <Text style={styles.pictorialDesc}>{pictorial.description || 'No description provided.'}</Text>
+                </View>
+              ))}
+            </>
+          )}
+
+          {/* Page 6 - EMPTY HAZARDS */}
+          {pageNum === 6 && (
+            <>
+              <Text style={styles.sectionTitle}>6. HSE Gaps & Action Tracker</Text>
+              
+              {/* Hazards Table */}
+              <View style={styles.table}>
+                <View style={styles.tableHeader}>
+                  <Text style={styles.col1}>No</Text>
+                  <Text style={[styles.tableCell, { flex: 3 }]}>Hazard Observation</Text>
+                  <Text style={[styles.tableCell, { flex: 3 }]}>Recommendations</Text>
+                  <Text style={[styles.tableCell, { flex: 1.5 }]}>Date Closed</Text>
+                </View>
+                {reportData.hazards.map((hazard, index) => (
+                  <View key={index} style={getRowStyle(index)}>
+                    <Text style={styles.col1}>{index + 1}</Text>
+                    <Text style={[styles.tableCell, { flex: 3 }]}>{hazard.hazard || '—'}</Text>
+                    <Text style={[styles.tableCell, { flex: 3 }]}>{hazard.recommendation || '—'}</Text>
+                    <Text style={[styles.tableCell, { flex: 1.5, textAlign: 'center' }]}>{hazard.date || '—'}</Text>
+                  </View>
+                ))}
+              </View>
+
+              {/* Signatures */}
+              <View style={styles.signatureSection}>
+                <View style={styles.signatureBox}>
+                  <Text style={styles.signatureTitle}>Prepared By</Text>
+                  <View style={styles.signatureLine} />
+                  <Text style={styles.signatureText}>Name: {reportData.preparedBy.name || '____________________'}</Text>
+                  <Text style={styles.signatureText}>Title: {reportData.preparedBy.title || '____________________'}</Text>
+                  <Text style={styles.signatureText}>Email: {reportData.preparedBy.email || '____________________'}</Text>
+                  <Text style={styles.signatureText}>Tel: {reportData.preparedBy.tel || '____________________'}</Text>
+                </View>
+                
+                {reportData.reviewedBy && (
+                  <View style={styles.signatureBox}>
+                    <Text style={styles.signatureTitle}>Reviewed By</Text>
+                    <View style={styles.signatureLine} />
+                    <Text style={styles.signatureText}>Name: {reportData.reviewedBy.name || '____________________'}</Text>
+                    <Text style={styles.signatureText}>Title: {reportData.reviewedBy.title || '____________________'}</Text>
+                    <Text style={styles.signatureText}>Email: {reportData.reviewedBy.email || '____________________'}</Text>
+                    <Text style={styles.signatureText}>Tel: {reportData.reviewedBy.tel || '____________________'}</Text>
+                  </View>
+                )}
+              </View>
+            </>
+          )}
+
+          {/* Footer with page number */}
+          <Text style={styles.footer}>Page {pageNum} of 6 • HSE Monthly Report • {reportData.reportingPeriod}</Text>
+        </Page>
+      ))}
     </Document>
   )
 }

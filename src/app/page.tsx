@@ -62,7 +62,10 @@ type PreparedBy = {
 type FormData = {
   // Page 1
   reportNumber: string
-  reportingPeriod: string
+  reportingPeriod: {
+    month: string
+    year: string
+  }
   projectName: string
   location: string
   report: string
@@ -101,6 +104,16 @@ type FormData = {
   preparedBy: PreparedBy
   reviewedBy?: PreparedBy
 }
+
+// Month options
+const months = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December"
+]
+
+// Year options (current year and next 5 years)
+const currentYear = new Date().getFullYear()
+const years = Array.from({ length: 6 }, (_, i) => (currentYear + i).toString())
 
 // Default values from the sample (pre-filled but editable)
 const defaultCumulativeStats: CumulativeStat[] = [
@@ -168,11 +181,14 @@ export default function HSEReportPage() {
   const [isGenerating, setIsGenerating] = useState(false)
   const [activeTab, setActiveTab] = useState(1)
 
-  const { register, control, handleSubmit } = useForm<FormData>({
+  const { register, control, handleSubmit, watch } = useForm<FormData>({
     defaultValues: {
       // Page 1
       reportNumber: "003",
-      reportingPeriod: "MARCH 2025",
+      reportingPeriod: {
+        month: "March",
+        year: "2025"
+      },
       projectName: "",
       location: "",
       report: "",
@@ -262,9 +278,13 @@ export default function HSEReportPage() {
     setIsGenerating(true)
     
     try {
+      // Format reporting period as "MONTH YEAR" (e.g., "MARCH 2025")
+      const formattedReportingPeriod = `${formData.reportingPeriod.month.toUpperCase()} ${formData.reportingPeriod.year}`
+      
       // Transform the data for PDF
       const dataForPdf = {
         ...formData,
+        reportingPeriod: formattedReportingPeriod,
         works: formData.works.map(w => w.name).filter(name => name.trim() !== ""),
         personnel: formData.personnel.filter(p => p.role.trim() !== "" || p.number > 0),
         equipment: formData.equipment.filter(e => e.item.trim() !== "" || e.quantity > 0),
@@ -279,7 +299,7 @@ export default function HSEReportPage() {
       const url = URL.createObjectURL(blob)
       const link = document.createElement("a")
       link.href = url
-      link.download = `HSE-Monthly-Report-${formData.reportingPeriod || "MARCH-2025"}.pdf`
+      link.download = `HSE-Monthly-Report-${formattedReportingPeriod.replace(/\s+/g, '-')}.pdf`
       link.click()
       URL.revokeObjectURL(url)
     } catch (error) {
@@ -291,6 +311,7 @@ export default function HSEReportPage() {
   }
 
   const inputStyle = "w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-black text-sm"
+  const selectStyle = "w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-black text-sm bg-white"
   const sectionStyle = "space-y-4 p-4 border border-gray-200 rounded-lg"
   const labelStyle = "block text-sm font-medium text-gray-700 mb-1"
 
@@ -346,7 +367,24 @@ export default function HSEReportPage() {
               </div>
               <div>
                 <label className={labelStyle}>Reporting Period</label>
-                <input {...register("reportingPeriod")} placeholder="e.g., MARCH 2025" className={inputStyle} />
+                <div className="grid grid-cols-2 gap-2">
+                  <select 
+                    {...register("reportingPeriod.month")} 
+                    className={selectStyle}
+                  >
+                    {months.map((month) => (
+                      <option key={month} value={month}>{month}</option>
+                    ))}
+                  </select>
+                  <select 
+                    {...register("reportingPeriod.year")} 
+                    className={selectStyle}
+                  >
+                    {years.map((year) => (
+                      <option key={year} value={year}>{year}</option>
+                    ))}
+                  </select>
+                </div>
               </div>
               <div>
                 <label className={labelStyle}>Project Name</label>
